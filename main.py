@@ -10,6 +10,24 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
 
+# from tavily import TavilyClient
+
+# tavily = TavilyClient()
+
+# @tool
+# def search(query: str) -> str:
+#     """
+#     Tool that searches over internet
+#     Args:
+#         query: The query to search for
+#     Returns:
+#         The search result
+#     """
+#     print(f"Searching for {query}")
+#     # return "Tokyo weather is Sunny"
+#     return tavily.search(query=query)
+
+
 # llm = ChatOpenAI(base_url="http://localhost:1234/v1")
 llm = ChatOpenAI(model="gpt-5")
 
