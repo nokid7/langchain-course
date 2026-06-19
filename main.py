@@ -1,5 +1,7 @@
 import os
 
+from typing import List
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -28,12 +30,23 @@ from langchain_tavily import TavilySearch
 #     return tavily.search(query=query)
 
 
+class Source(BaseModel):
+    """schema for a source used by the agent"""
+    url:str = Field(description="Ther URL of the source")
+
+class AgentResponse(BaseModel):
+    """schema for agent response with answer and sources"""
+    answer:str = Field(description="The agent's answer to the query")
+    sources:List[Source] = Field(default_factory=list, description="list of sources used to answer the query")
+    
+
+
 # llm = ChatOpenAI(base_url="http://localhost:1234/v1")
-llm = ChatOpenAI(model="gpt-5")
+llm = ChatOpenAI(model="gpt-4o")
 
 tools = [TavilySearch()]
 
-agent = create_agent(model=llm, tools=tools)
+agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
 
 
 def main():
@@ -41,10 +54,11 @@ def main():
         {
             "messages": [
                 HumanMessage(
-                    content="Search for 3 job postings for an ai engineer using langchainin the toronto area on linkedin and list their details"
+                    content="Find 3 job postings for an ai engineer using langchainin the toronto area on linkedin and list their details"
                 )
             ]
         }
+        # ,config={"recursion_limit": 15}  
     )
     print(result)
 
