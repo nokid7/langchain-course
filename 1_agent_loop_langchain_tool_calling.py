@@ -6,6 +6,7 @@ from langchain.chat_models import init_chat_model
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
+from langsmith import traceable 
 
 MAX_ITERATIONS = 5
 MODEL = "gemma-4-e4b"
@@ -38,7 +39,7 @@ def apply_discount(price: float, discount_tier:str)->float:
     
 
 # ---  Agent Loop   ---
-
+@traceable(name="LangChain Agent Loop")
 def run_agent(question:str):
     pass
 
