@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 
 from langgraph.graph import MessagesState
 from langgraph.prebuilt import ToolNode
+from langchain_core.messages import SystemMessage
 
 from react import tools, llm
 load_dotenv()
@@ -14,7 +15,8 @@ def run_agent_reasoning(state: MessagesState) -> MessagesState:
     """
     Run the agernt reasoning node.
     """
-    response = llm.invoke({"role", SYSTEM_MESSAGE }, *state['messages'])
+    messages = [SystemMessage(content=SYSTEM_MESSAGE)] + state['messages']
+    response = llm.invoke(messages)
     return {"messages": [response]}
 
 tool_node = ToolNode(tools)

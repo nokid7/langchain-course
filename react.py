@@ -15,6 +15,6 @@ def triple(num: float) -> float:
     return num * 3
 
 
-tools = [TavilySearch(max_results=1), triple]
+tools = [TavilySearch(max_results=3), triple]
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)
+llm = ChatOpenAI(model="gemma-4-e4b", base_url="http://192.168.18.2:1234/v1/", temperature=0).bind_tools(tools)
