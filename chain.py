@@ -13,9 +13,7 @@ from langchain_openai import ChatOpenAI
 from schemas import AnswerQuestion, RevisedAnswer
 
 # llm = ChatOpenAI(model="gpt-4-turbo", temperature=0)
-llm = ChatOpenAI(
-    model="gemma-4-e4b", base_url="http://192.168.18.2:1234/v1", temperature=0
-)
+llm = ChatOpenAI(model="gemma-4-e4b", base_url="http://192.168.18.2:1234/v1", temperature=0)
 
 parser = JsonOutputToolsParser(return_id=True)
 pydantic_parser = PydanticToolsParser(tools=[AnswerQuestion])
@@ -43,7 +41,7 @@ first_responder_prompt_template = actor_prompt_template.partial(
     first_instruction="Provide a detailed ~250 word answer."
 )
 first_responder = first_responder_prompt_template | llm.bind_tools(
-    tools=[AnswerQuestion], tool_choice="AnswerQuestion"
+    tools=[AnswerQuestion], tool_choice="required"
 )
 
 
@@ -59,23 +57,23 @@ revise_instruction = """Revise your previous answer using the new information.
 
 revisor = actor_prompt_template.partial(
     first_instruction=revise_instruction
-) | llm.bind_tools(tools=[RevisedAnswer], tool_choice="RevisedAnswer")
+) | llm.bind_tools(tools=[RevisedAnswer], tool_choice="required")
 
 if __name__ == "__main__":
     human_message = HumanMessage(content="How can AI help disabled people?")
 
     # first_responder_result = first_responder.invoke({"messages": [human_message]})
 
-    chain = (
-        first_responder_prompt_template
-        | llm.bind_tools(tools=[AnswerQuestion], tool_choice="AnswerQuestion")
-        | pydantic_parser
-    )
-    # For local model
     # chain = (
     #     first_responder_prompt_template
-    #     | llm.bind_tools(tools=[AnswerQuestion], tool_choice="required")
-    #     | pydantic_parser )
+    #     | llm.bind_tools(tools=[AnswerQuestion], tool_choice="AnswerQuestion")
+    #     | pydantic_parser
+    # )
+    # For local model
+    chain = (
+        first_responder_prompt_template
+        | llm.bind_tools(tools=[AnswerQuestion], tool_choice="required")
+        | pydantic_parser )
 
     res = chain.invoke(input={"messages": [human_message]})
     print(res)
